@@ -1,0 +1,59 @@
+# ============================================================
+#  GalaxEye — EO-SAR Binary Change Detection
+#  Configuration file  (all hyperparameters logged here)
+#  Tuned for 4GB VRAM GPU
+# ============================================================
+
+# ------ Paths ------------------------------------------------
+data:
+  root: "./dataset"
+
+# ------ Model ------------------------------------------------
+model:
+  in_channels: 4             # EO(3) + SAR(1)
+  pretrained: true           # ImageNet-pretrained ResNet-34 encoder
+
+# ------ Training ---------------------------------------------
+train:
+  seed: 42
+  epochs: 60
+  batch_size: 2              # 4GB GPU — kept low to avoid OOM
+  accumulate_grad_batches: 4 # effective batch size = 2 x 4 = 8
+  num_workers: 2
+  image_size: 128            # reduced from 256 to fit in 4GB VRAM
+  pin_memory: true
+
+  optimizer:
+    name: "adamw"
+    lr: 1.0e-4
+    weight_decay: 1.0e-4
+
+  scheduler:
+    name: "cosine"
+    T_max: 60                # = epochs
+    eta_min: 1.0e-6
+
+  # Early stopping
+  patience: 15
+  min_delta: 0.001
+
+# ------ Loss -------------------------------------------------
+loss:
+  dice_weight: 1.0
+  focal_weight: 1.0
+  focal_alpha: 0.85          # raised: 98%+ imbalance needs stronger positive weighting
+  focal_gamma: 2.0
+  dice_smooth: 1.0
+
+# ------ Evaluation -------------------------------------------
+eval:
+  threshold: 0.5
+  batch_size: 2
+  num_workers: 2
+
+# ------ Checkpointing / Logging ------------------------------
+output:
+  checkpoint_dir: "./checkpoints"
+  log_dir: "./logs"
+  vis_dir: "./visualisations"
+  save_top_k: 3

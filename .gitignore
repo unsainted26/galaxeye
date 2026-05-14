@@ -1,0 +1,19 @@
+# Virtual environment
+.venv/
+bin/
+pip/
+pip-26.1.1.dist-info/
+
+# Generated during training
+checkpoints/
+logs/
+visualisations/
+eda/
+
+# Dataset (too large for GitHub)
+dataset/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pth
